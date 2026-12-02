@@ -14,6 +14,8 @@ create table if not exists public.daily_tasks (
   name        text not null,                -- short title, shown in the Activity Log
   prompt      text not null,                -- what the agent should do, in plain words
   enabled     boolean not null default true,
+  frequency   text not null default 'daily' -- 'daily' or 'weekly' (Mondays)
+              check (frequency in ('daily', 'weekly')),
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );

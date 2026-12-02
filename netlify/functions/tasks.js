@@ -2,7 +2,7 @@
 // SERVER FUNCTION: the agents' daily tasks (the "Daily Tasks" tab)
 // =============================================================================
 //   GET    /api/tasks            list every task
-//   POST   /api/tasks            add one     { agent_id, name, prompt, enabled }
+//   POST   /api/tasks            add one     { agent_id, name, prompt, enabled, frequency }
 //   PATCH  /api/tasks?id=…       change one  (any of those fields)
 //   DELETE /api/tasks?id=…       remove one
 // Needs the passcode, like the chat. Tasks are checked here so a typo can't
@@ -25,6 +25,7 @@ import {
 const MAX_ENABLED_TASKS = 8;
 const MAX_NAME = 80;
 const MAX_PROMPT = 1500;
+const FREQUENCIES = ["daily", "weekly"]; // every morning, or Mondays only
 
 // Checks the fields that were sent. Returns { task } or { problem }.
 function cleanTask(input, { partial }) {
@@ -48,6 +49,10 @@ function cleanTask(input, { partial }) {
     task.prompt = prompt;
   }
   if ("enabled" in input) task.enabled = Boolean(input.enabled);
+  if ("frequency" in input) {
+    if (!FREQUENCIES.includes(input.frequency)) return { problem: "Pick how often it runs." };
+    task.frequency = input.frequency;
+  }
   return { task };
 }
 

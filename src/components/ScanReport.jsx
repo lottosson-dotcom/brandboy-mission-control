@@ -19,7 +19,7 @@ export default function ScanReport({ text }) {
           fontSize: 13,
           color: "#F0F0F0",
           lineHeight: 1.55,
-          maxHeight: open || !long ? "none" : 150,
+          maxHeight: open || !long ? "none" : 260, // tall enough to show the top of the table
           overflow: "hidden",
           maskImage: open || !long ? "none" : "linear-gradient(#000 60%, transparent)",
         }}
