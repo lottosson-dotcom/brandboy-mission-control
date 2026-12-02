@@ -123,20 +123,21 @@ export async function logActivity({ agent_name, action, detail, client_project, 
   }
 }
 
-// The most recent log entry with exactly this action, or null. Used by the
-// daily scans to compare today's report with yesterday's.
-export async function readLatestEntry(action) {
+// The most recent log entries with exactly this action, newest first (up to
+// `limit`). Used by the scheduled tasks so the agent knows what it has already
+// reported and only lists new things.
+export async function readRecentEntries(action, limit = 4) {
   const db = database();
-  if (!db) return null;
+  if (!db) return [];
   try {
     const res = await fetch(
-      `${db.url}/activity_log?select=detail,created_at&action=eq.${encodeURIComponent(action)}&order=created_at.desc&limit=1`,
+      `${db.url}/activity_log?select=detail,created_at&action=eq.${encodeURIComponent(action)}&order=created_at.desc&limit=${limit}`,
       { headers: db.headers, signal: AbortSignal.timeout(4000) },
     );
-    if (!res.ok) return null;
-    return (await res.json())[0] || null;
+    if (!res.ok) return [];
+    return await res.json();
   } catch {
-    return null;
+    return [];
   }
 }
 
@@ -168,7 +169,7 @@ async function dbRequest(path, { method = "GET", body, prefer } = {}) {
   return text ? JSON.parse(text) : null;
 }
 
-const TASK_FIELDS = "id,agent_id,name,prompt,enabled,created_at,updated_at";
+const TASK_FIELDS = "id,agent_id,name,prompt,enabled,frequency,created_at,updated_at";
 
 export function listTasks({ enabledOnly = false } = {}) {
   return dbRequest(

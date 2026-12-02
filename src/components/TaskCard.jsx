@@ -15,7 +15,8 @@ export default function TaskCard({ task, onSaved, onDeleted }) {
   const [note, setNote] = useState("");
   const isNew = !task.id;
   const changed =
-    isNew || ["agent_id", "name", "prompt", "enabled"].some((k) => draft[k] !== task[k]);
+    isNew ||
+    ["agent_id", "name", "prompt", "enabled", "frequency"].some((k) => draft[k] !== task[k]);
   const agent = AGENTS.find((a) => a.id === draft.agent_id) || AGENTS[0];
 
   async function act(label, work) {
@@ -106,8 +107,17 @@ export default function TaskCard({ task, onSaved, onDeleted }) {
             checked={draft.enabled}
             onChange={(e) => setDraft({ ...draft, enabled: e.target.checked })}
           />
-          Runs every morning
+          Switched on
         </label>
+        {/* How often it runs by itself. "Run now" works any day. */}
+        <select
+          value={draft.frequency || "daily"}
+          onChange={(e) => setDraft({ ...draft, frequency: e.target.value })}
+          style={{ ...field, width: "auto", padding: "4px 8px", fontSize: 13 }}
+        >
+          <option value="daily">Every morning (6am)</option>
+          <option value="weekly">Mondays only (6am)</option>
+        </select>
         <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
           {!isNew && !changed && (
             <button onClick={runNow} disabled={!!busy} style={button(ACCENT, !!busy)}>

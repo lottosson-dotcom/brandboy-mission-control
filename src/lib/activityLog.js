@@ -23,8 +23,8 @@ export function fetchTasks() {
 }
 
 export async function saveTask(task) {
-  const { id, agent_id, name, prompt, enabled } = task;
-  const fields = { agent_id, name, prompt, enabled };
+  const { id, agent_id, name, prompt, enabled, frequency } = task;
+  const fields = { agent_id, name, prompt, enabled, frequency: frequency || "daily" };
   const data = id
     ? await callApi(`/api/tasks?id=${encodeURIComponent(id)}`, { method: "PATCH", body: fields })
     : await callApi("/api/tasks", { method: "POST", body: fields });

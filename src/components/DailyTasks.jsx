@@ -34,7 +34,14 @@ export default function DailyTasks() {
 
   const addTask = () =>
     setTasks([
-      { key: Date.now(), agent_id: "hunter", name: "", prompt: "", enabled: true },
+      {
+        key: Date.now(),
+        agent_id: "hunter",
+        name: "",
+        prompt: "",
+        enabled: true,
+        frequency: "daily",
+      },
       ...tasks,
     ]);
   // Keep the card's key after saving, so it stays on screen with its "✓ Saved".
@@ -67,9 +74,9 @@ export default function DailyTasks() {
         )}
       </div>
       <div style={{ fontSize: 13, color: MUTED, marginBottom: 16, lineHeight: 1.6 }}>
-        What the agents do by themselves every morning (around 6am). The report from each task goes
-        to the 📡 Activity Log. For SCOUT, HUNTER and RANKR, write what they should search for.{" "}
-        {state === "ready" && `${switchedOn} of up to 8 switched on.`}
+        What the agents do by themselves at 6am: every morning, or Mondays only. The report from
+        each task goes to the 📡 Activity Log. For SCOUT, HUNTER and RANKR, write what they should
+        search for. {state === "ready" && `${switchedOn} of up to 8 switched on.`}
       </div>
 
       {state === "loading" && <div style={{ color: MUTED }}>Loading…</div>}
